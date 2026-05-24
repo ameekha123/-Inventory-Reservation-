@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Inventory Reservation System
 
-## Getting Started
+This project is a simple inventory reservation system built as part of the Allo Engineering take-home exercise.
 
-First, run the development server:
+The main problem this project tries to solve is inventory overselling during checkout. In a real checkout flow, payment is not always instant and may take some time to complete. During that period, multiple users could attempt to purchase the same item. To avoid selling unavailable stock while also avoiding unnecessary stock blocking, this system introduces temporary inventory reservations.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+When a user reserves an item, the requested quantity is temporarily held and marked as reserved. If the purchase succeeds, the reservation is confirmed. If the user cancels or the reservation expires, the stock is released and becomes available again.
+
+The application was built using Next.js with the App Router, TypeScript, Prisma and Supabase PostgreSQL. Prisma is used as the ORM layer to manage database operations and Supabase is used as the hosted database.
+
+The system includes product and warehouse management, inventory tracking, reservation creation, confirmation and release flows, along with dashboard and analytics pages to visualize inventory information.
+
+The database is designed around four main entities: Product, Warehouse, Inventory and Reservation. Inventory stores both total stock and reserved stock so that available stock can be calculated dynamically instead of permanently reducing inventory during checkout.
+
+The reservation lifecycle in the application follows:
+
+```text
+Reserve
+↓
+PENDING
+↓
+CONFIRMED
+↓
+RELEASED
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+To run the project locally, install dependencies, configure the environment variables, run Prisma migration and seed commands, and start the development server.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npx prisma migrate dev
+npx prisma generate
+npx tsx prisma/seed.ts
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create a `.env` file and configure:
 
-## Learn More
+```env
+DATABASE_URL=
+DIRECT_URL=
+```
 
-To learn more about Next.js, take a look at the following resources:
+For reservation expiry, the current implementation stores an expiry timestamp (`expiresAt`). In a production environment this can be extended using scheduled cleanup jobs, background workers or a cron-based approach.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+If I had more time, I would improve concurrency handling further, introduce Redis for reservation locking and expiry management, add idempotency support and improve analytics and overall UI polish.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This project was built to focus on correctness of the reservation flow, clear API design and a complete end-to-end experience rather than production-scale optimization.
 
-## Deploy on Vercel
+Ameekha Sherin 22MID0252
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
